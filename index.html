@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
+  <title>Rucl XR Feedback</title>
+  <style>
+    :root{
+      --bg:#f5f5f5;
+      --card:#ffffff;
+      --accent:#8dc742;
+      --accent-dark:#186149;
+      --text:#1a1a1a;
+      --muted:#4d4d4d;
+      --gap:18px;
+      font-family: Inter, system-ui, -apple-system, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      padding:24px;
+    }
+    .container{
+      width:980px;
+      max-width:98vw;
+      background:var(--card);
+      border-radius:16px;
+      box-shadow:0 8px 28px rgba(24,97,73,0.15);
+      padding:28px;
+      gap:var(--gap);
+      display:flex;
+      flex-direction:column;
+      border:1px solid rgba(24,97,73,0.1);
+    }
+
+    h1{margin:0 0 6px 0;font-size:28px;color:var(--accent-dark);}
+    p.lead{margin:0;color:var(--muted);font-size:14px;}
+
+    .section{padding:14px;background:#f9f9f9;border-radius:12px;margin-top:10px;border:1px solid rgba(24,97,73,0.1);}
+    label.question{display:block;font-size:18px;margin-bottom:10px;color:var(--accent-dark);font-weight:600;}
+    .radios{display:flex;gap:10px;flex-wrap:wrap;}
+    .radio-btn{
+      background:#ffffff;
+      border:1px solid rgba(24,97,73,0.25);
+      padding:12px 14px;
+      border-radius:10px;
+      min-width:120px;
+      text-align:center;
+      font-size:16px;
+      color:var(--accent-dark);
+      cursor:pointer;
+      user-select:none;
+      transition:all .15s ease;
+    }
+    .radio-btn:hover{border-color:var(--accent);}
+    .radio-btn input{display:none;}
+    .radio-btn.selected{
+      background:var(--accent);
+      color:#fff;
+      border-color:var(--accent-dark);
+      box-shadow:0 4px 10px rgba(24,97,73,0.25);
+    }
+
+    .slider-row{display:flex;align-items:center;gap:16px;}
+    input[type="range"]{
+      -webkit-appearance:none;
+      height:14px;
+      border-radius:10px;
+      background:rgba(24,97,73,0.15);
+      flex:1;
+      outline:none;
+    }
+    input[type="range"]::-webkit-slider-thumb{
+      -webkit-appearance:none;
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:var(--accent);
+      border:2px solid var(--accent-dark);
+      box-shadow:0 3px 10px rgba(24,97,73,0.25);
+    }
+    .slider-labels{
+      display:flex;
+      justify-content:space-between;
+      font-size:13px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .small{font-size:13px;color:var(--muted);margin-top:8px;}
+    .btns{display:flex;gap:12px;align-items:center;margin-top:10px;}
+    button.primary{
+      background:linear-gradient(90deg,var(--accent),var(--accent-dark));
+      border:none;
+      padding:14px 20px;
+      border-radius:12px;
+      color:#fff;
+      cursor:pointer;
+      font-weight:700;
+      font-size:16px;
+      box-shadow:0 8px 20px rgba(24,97,73,0.25);
+      transition:background .2s ease, transform .1s ease;
+    }
+    button.primary:hover{background:linear-gradient(90deg,var(--accent-dark),var(--accent));}
+    button.primary:active{transform:scale(0.97);}
+
+    button.ghost{
+      background:transparent;
+      border:1px solid rgba(24,97,73,0.3);
+      padding:12px 16px;
+      border-radius:10px;
+      color:var(--accent-dark);
+      cursor:pointer;
+    }
+
+    .status{margin-top:12px;font-size:15px;color:var(--muted);}
+    footer{margin-top:14px;font-size:12px;color:var(--muted);}
+
+    /* Touch/VR optimization */
+    .radio-btn,.primary{touch-action:manipulation;min-height:56px;display:flex;align-items:center;justify-content:center;}
+
+    @media (max-width:560px){
+      h1{font-size:20px;}
+      .container{padding:18px;}
+      .radio-btn{min-width:110px;font-size:15px;}
+    }
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <header>
+      <h1>Rucl XR Feedback</h1>
+      <p class="lead">Short survey — takes ~1 minute. Use the slider for opinions (1 = completely disagree, 4 = completely agree).</p>
+    </header>
+
+    <form id="survey" class="section" novalidate>
+      <input type="hidden" id="sessionId" name="sessionId">
+
+      <div class="block">
+        <label class="question">Age (years old)</label>
+        <div class="radios">
+          <label class="radio-btn"><input type="radio" name="age" value="18-24" required>18–24</label>
+          <label class="radio-btn"><input type="radio" name="age" value="25-34">25–34</label>
+          <label class="radio-btn"><input type="radio" name="age" value="35-44">35–44</label>
+          <label class="radio-btn"><input type="radio" name="age" value="45-54">45–54</label>
+          <label class="radio-btn"><input type="radio" name="age" value=">50">&gt; 50</label>
+        </div>
+      </div>
+
+      <div class="block" style="margin-top:18px;">
+        <label class="question">I am exposed to XR technology.</label>
+        <div class="radios">
+          <label class="radio-btn"><input type="radio" name="exposure" value="never" required>never</label>
+          <label class="radio-btn"><input type="radio" name="exposure" value="a few times">a few times</label>
+          <label class="radio-btn"><input type="radio" name="exposure" value="often">often</label>
+          <label class="radio-btn"><input type="radio" name="exposure" value="everyday">everyday</label>
+        </div>
+      </div>
+
+      <hr style="border:none;height:12px;">
+
+      <div id="sliders"></div>
+
+      <div class="btns">
+        <button type="submit" class="primary" id="submitBtn">Submit Feedback</button>
+        <button type="button" class="ghost" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="status" id="status"></div>
+    </form>
+
+    <footer>
+      Tip: you can answer the form inside the headset or scan the QR on screen to open it on your phone.
+    </footer>
+  </main>
+
+  <script>
+    const FORM_ENDPOINT = "https://your-cms.example.com/api/xr-feedback"; // replace
+
+    const sliderQuestions = [
+      { key: "fun", label: "The XR experience was fun" },
+      { key: "curiosity", label: "The XR app stimulated my curiosity to learn new things" },
+      { key: "belief_good", label: "I believe using XR is a good idea" },
+      { key: "easy_learn", label: "It was easy to learn how to use the application." },
+      { key: "not_confused", label: "The use of XR technology did not confuse me" },
+      { key: "couldnt_do", label: "I couldn’t do some of the things I needed to do in XR" },
+      { key: "novel_satisfaction", label: "I am satisfied with this experience as it seems novel" },
+      { key: "meaningful", label: "The learning activities in the XR app were meaningful" },
+      { key: "useful", label: "I find the XR app useful" },
+      { key: "worthwhile", label: "Spending time on AR was worthwhile" },
+      { key: "overall_satisfaction", label: "I am satisfied with the overall XR experience" },
+      { key: "recommend", label: "I would recommend the XR application to my friends and family" }
+    ];
+
+    const likertMin = 1, likertMax = 4;
+    const slidersContainer = document.getElementById('sliders');
+
+    function escapeHtml(str){ return (str+'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    sliderQuestions.forEach(q => {
+      const block = document.createElement('div');
+      block.className = 'section';
+      block.innerHTML = `
+        <label class="question">${escapeHtml(q.label)}</label>
+        <div class="slider-row">
+          <div style="min-width:52px;font-weight:700;font-size:14px;">${likertMin}</div>
+          <input type="range" name="${q.key}" min="${likertMin}" max="${likertMax}" value="${Math.round((likertMin+likertMax)/2)}" step="1" data-key="${q.key}">
+          <div style="min-width:52px;font-weight:700;font-size:14px;text-align:right;" id="${q.key}-val">${Math.round((likertMin+likertMax)/2)}</div>
+        </div>
+        <div class="slider-labels"><div>completely disagree</div><div>completely agree</div></div>
+      `;
+      slidersContainer.appendChild(block);
+    });
+
+    document.querySelectorAll('input[type="range"]').forEach(range => {
+      range.addEventListener('input', e => {
+        const id = e.target.dataset.key + '-val';
+        const el = document.getElementById(id);
+        if(el) el.textContent = e.target.value;
+      });
+    });
+
+    document.querySelectorAll('.radio-btn').forEach(rb => {
+      rb.addEventListener('click', () => {
+        const input = rb.querySelector('input[type="radio"]');
+        if (input) input.checked = true;
+        const parent = rb.parentElement;
+        if(parent){
+          parent.querySelectorAll('.radio-btn').forEach(sib => sib.classList.remove('selected'));
+        }
+        rb.classList.add('selected');
+      });
+    });
+
+    function generateUUID() {
+      return 'xxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random()*16|0; const v = c === 'x' ? r : (r&0x3|0x8);
+        return v.toString(16);
+      });
+    }
+
+    const urlParams = new URLSearchParams(location.search);
+    const sessionId = urlParams.get('session') || generateUUID();
+    document.getElementById('sessionId').value = sessionId;
+    const form = document.getElementById('survey');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = 'Sending feedback...';
+      const data = {
+        sessionId,
+        userAgent: navigator.userAgent || null,
+        timestamp: new Date().toISOString(),
+        age: form.age?.value || null,
+        exposure: form.exposure?.value || null,
+        responses: {}
+      };
+      sliderQuestions.forEach(q => {
+        const el = form.elements[q.key];
+        data.responses[q.key] = el ? parseInt(el.value, 10) : null;
+      });
+
+      if(!data.age || !data.exposure){
+        status.textContent = 'Please answer Age and Exposure questions.';
+        return;
+      }
+
+      try {
+        const resp = await fetch(FORM_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+          keepalive: true
+        });
+
+        if (resp.ok) {
+          status.style.color = varAccent();
+          status.textContent = 'Thank you! Feedback submitted.';
+          form.querySelectorAll('input,button').forEach(i => i.disabled = true);
+        } else {
+          status.style.color = '#c42';
+          status.textContent = 'Server error — feedback saved locally.';
+          localStorage.setItem('xr_feedback_' + sessionId, JSON.stringify(data));
+        }
+      } catch (err) {
+        status.style.color = '#c42';
+        status.textContent = 'Network error — saved locally.';
+        localStorage.setItem('xr_feedback_' + sessionId, JSON.stringify(data));
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      form.reset();
+      document.querySelectorAll('.radio-btn').forEach(rb => rb.classList.remove('selected'));
+      document.querySelectorAll('input[type="range"]').forEach(r => r.value = Math.round((likertMin+likertMax)/2));
+      document.querySelectorAll('[id$="-val"]').forEach(el => el.textContent = Math.round((likertMin+likertMax)/2));
+      status.textContent = '';
+    });
+
+    console.log('Rucl XR Feedback session:', sessionId);
+
+    function varAccent(){return getComputedStyle(document.documentElement).getPropertyValue('--accent-dark');}
+  </script>
+</body>
+</html>
